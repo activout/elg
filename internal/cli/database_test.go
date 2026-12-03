@@ -48,11 +48,11 @@ func TestDatabaseCommandsUseSDKEndpoints(t *testing.T) {
 
 func TestDatabaseShapes(t *testing.T) {
 	f := newFixture(t, nil)
-	if p := f.success(f.run("database", "plans"))["data"].([]any)[0].(map[string]any); p["plankey"] != "plan-a" {
-		t.Fatalf("plan key must be visible as plankey: %v", p)
+	if p := f.success(f.run("database", "plans"))["data"].([]any)[0].(map[string]any); p["key"] != "plan-a" {
+		t.Fatalf("plan key must not be redacted: %v", p)
 	}
-	if p := f.success(f.run("database", "get", "db1"))["data"].(map[string]any)["plan"].(map[string]any); p["plankey"] != "plan-a" {
-		t.Fatalf("instance plan key must be visible as plankey: %v", p)
+	if p := f.success(f.run("database", "get", "db1"))["data"].(map[string]any)["plan"].(map[string]any); p["key"] != "plan-a" {
+		t.Fatalf("instance plan key must not be redacted: %v", p)
 	}
 	f = newFixture(t, nil)
 	rows := f.success(f.run("database", "list"))["data"].([]any)

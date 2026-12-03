@@ -31,11 +31,7 @@ func (a *app) databaseCommands() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		rows := []planOut{}
-		for _, p := range *v {
-			rows = append(rows, newPlanOut(p))
-		}
-		return a.result(rows)
+		return a.result(nonNil(*v))
 	}))
 	root.AddCommand(command("engines", "List engines and the versions that can be created", cobra.NoArgs, func(c *cobra.Command, args []string) error {
 		if err := a.connect(c); err != nil {
@@ -58,7 +54,7 @@ func (a *app) databaseCommands() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		return a.databaseResult(v)
+		return a.result(v)
 	}))
 
 	var secretFile string
@@ -128,7 +124,7 @@ func (a *app) databaseCommands() *cobra.Command {
 		if err != nil {
 			return mutationError(err)
 		}
-		return a.databaseResult(v)
+		return a.result(v)
 	})
 	allowlist.Flags().StringSliceVar(&allow, "allow", nil, "Allowed IP address or CIDR; repeat or comma-separate; --allow= clears")
 	_ = allowlist.MarkFlagRequired("allow")
@@ -157,7 +153,7 @@ func (a *app) databaseCommands() *cobra.Command {
 		if err != nil {
 			return mutationError(err)
 		}
-		return a.databaseResult(v)
+		return a.result(v)
 	})
 	dbCreate.Flags().StringVar(&dbName, "name", "", "Database name")
 	_ = dbCreate.MarkFlagRequired("name")
@@ -212,7 +208,7 @@ func (a *app) databaseCreate() *cobra.Command {
 		if err != nil {
 			return mutationError(err)
 		}
-		return a.databaseResult(v)
+		return a.result(v)
 	})
 	f := c.Flags()
 	f.StringVar(&p.Name, "name", "", "Instance name")
@@ -324,30 +320,9 @@ func (a *app) databaseUserPermissions() *cobra.Command {
 		if err != nil {
 			return mutationError(err)
 		}
-		return a.databaseResult(v)
+		return a.result(v)
 	})
 	c.Flags().StringSliceVar(&grants, "grant", nil, "DATABASE_ID=PERMISSION (READ or WRITE); repeat for several; --grant= removes all")
 	_ = c.MarkFlagRequired("grant")
 	return c
-}
-
-// planOut names the plan key plankey: output redacts any field named "key".
-type planOut struct {
-	PlanKey      string `json:"plankey"`
-	CPUCores     int    `json:"cpucores"`
-	MemoryInGib  int    `json:"memoryingib"`
-	StorageInGib int    `json:"storageingib"`
-}
-
-func newPlanOut(p glesys.DatabasePlan) planOut {
-	return planOut{p.Key, p.CPUCores, p.MemoryInGib, p.StorageInGib}
-}
-
-type databaseOut struct {
-	*glesys.DatabaseDetails
-	Plan planOut `json:"plan"`
-}
-
-func (a *app) databaseResult(v *glesys.DatabaseDetails) error {
-	return a.result(databaseOut{v, newPlanOut(v.Plan)})
 }

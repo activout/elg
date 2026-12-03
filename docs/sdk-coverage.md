@@ -91,8 +91,8 @@ untested mutations remain unverified.
   for the verification key even with Block Storage permissions.
 - Databases (3 December 2026): read-only live check on the empty test project.
   `list`, `engines` (mysql 8.4, postgresql 18), `plans` and `cost` work; the
-  cheapest plan `plan-1core-4gib-25gib` estimated 363 SEK. Output redacts any
-  field named `key`, so plan keys are shown as `plankey`. Create, users,
+  cheapest plan `plan-1core-4gib-25gib` estimated 363 SEK. Output no longer
+  redacts fields named exactly `key` (only the plan key uses that name). Create, users,
   databases, allowlist, connection and delete remain unverified live.
 - DNSSEC (3 December 2026), tested live on the empty test project with DNS
   hosting for `ruckel.se` (registrar HostUp, delegated to Bunny, so GleSYS could

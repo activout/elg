@@ -44,7 +44,7 @@ func secretKey(k string) bool {
 			return true
 		}
 	}
-	return k == "key"
+	return false
 }
 func Redact(v any, show bool, apiKey string) any {
 	switch x := v.(type) {
