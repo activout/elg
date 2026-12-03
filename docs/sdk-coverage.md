@@ -6,8 +6,8 @@ Selected base: `a25ba1b2ddb53c61a9cb1fc53888c98b9ac0b67e` (SDK version 8.5.0,
 module `github.com/glesys/glesys-go/v8`, MIT licence).
 
 Pinned fork: `activout/glesys-go`, commit
-`35777997b107f2f59a2056f83f827d69425efb7a`, pseudo-version
-`v8.5.1-0.20261127200250-35777997b107`. Official imports are retained with a pinned
+`13d4f062dd90758ff7a534106133d731179d4c84`, pseudo-version
+`v8.5.1-0.20261203202840-13d4f062dd90`. Official imports are retained with a pinned
 module replacement, not a moving branch or local path.
 
 Sources: [SDK](https://github.com/glesys/glesys-go),
@@ -44,6 +44,10 @@ untested mutations remain unverified.
 | dns record create | DNSDomains.AddRecord | domain/addrecord | Create; type, host, data and optional positive TTL |
 | dns record update | DNSDomains.UpdateRecordPatch (addition) | domain/updaterecord | Update host/data/TTL; omitted values retained; type changes require explicit replacement |
 | dns record delete | DNSDomains.DeleteRecord | domain/deleterecord | Delete; confirmation |
+| dns dnssec enable | DNSDomains.EnableDNSSEC | domain/enablednssec | Mutation; returns DS records |
+| dns dnssec disable | DNSDomains.DisableDNSSEC | domain/disablednssec | Mutation; confirmation |
+| dns dnssec add | DNSDomains.AddDNSSECRecord | domain/adddnssecrecord | Create; dnskey, flags and algorithm required |
+| dns dnssec delete | DNSDomains.DeleteDNSSECRecord | domain/deletednssecrecord | Delete; confirmation |
 | server list/get | Servers.List/Details | server/list, server/details | Read; get includes state |
 | server templates | Servers.Templates | server/templates | Read; sorted platform arrays |
 | server create | Servers.Create | server/create | Create; explicit selection and file-based provisioning |
@@ -73,6 +77,14 @@ untested mutations remain unverified.
   takes a key such as `dc-fbg1`, not a name. Attach, detach and resize need a
   server and remain unverified live. `blockstorage/estimatedcost` returned HTTP 403
   for the verification key even with Block Storage permissions.
+- DNSSEC (3 December 2026), tested live on the empty test project with DNS
+  hosting for `ruckel.se` (registrar HostUp, delegated to Bunny, so GleSYS could
+  not change the public delegation). `dns domain get` shows `dnssec.enabled` and
+  `tldsupport`. `enable` is refused with HTTP 422 unless the zone uses GleSYS
+  nameservers; `add` is refused with HTTP 422 unless GleSYS is the registrar.
+  `disable` on a zone without DNSSEC succeeds; `delete` of an unknown key ID gives
+  HTTP 404 (exit 4). Successful enable, add and delete remain unverified live: they
+  need a domain registered at or delegated to GleSYS. The zone was removed.
 - The API wiki requires only `emailaccount` on creation and lists no password
   argument. The older SDK requires a `Password` field. The additive creation method
   follows the documented API and sends no arbitrary password. It captures a
@@ -161,6 +173,7 @@ Read/retry entries are `email/overview`, `email/list`, `email/quota`, `email/cos
 `api/listfunctions`.
 GET alone is not a safety classification. Mutations have no automatic retry.
 
-Registrar registration/transfers/renewals, IPs, load balancers, databases, object
+Registrar registration/transfers/renewals, IPs, load balancers, databases (SDK v8.7.0 covers
+instances, plans, engines, users and instance databases), object
 storage, server disks and networking remain deferred typed groups. Raw API access remains
 available, without implementing a second transport or an S3 transfer client.

@@ -13,7 +13,7 @@ func (a *app) dnsCommands() *cobra.Command {
 	root := &cobra.Command{Use: "dns", Short: "Manage DNS hosting, independently of domain registration"}
 	domain := &cobra.Command{Use: "domain", Short: "Manage hosted zones"}
 	record := &cobra.Command{Use: "record", Short: "Manage DNS records"}
-	root.AddCommand(domain, record)
+	root.AddCommand(domain, record, a.dnssecCommands())
 	domain.AddCommand(command("list", "List hosted domains", cobra.NoArgs, func(c *cobra.Command, args []string) error {
 		if err := a.connect(c); err != nil {
 			return err
@@ -121,6 +121,90 @@ func (a *app) dnsCommands() *cobra.Command {
 		return a.operation("delete", args[0])
 	}))
 	return root
+}
+func (a *app) dnssecCommands() *cobra.Command {
+	sec := &cobra.Command{Use: "dnssec", Short: "Manage DNSSEC for a hosted zone (status: dns domain get)"}
+	sec.AddCommand(command("enable DOMAIN", "Enable DNSSEC and print the DS records (zone must use GleSYS nameservers)", cobra.ExactArgs(1), func(c *cobra.Command, args []string) error {
+		if err := validateDomain(args[0]); err != nil {
+			return err
+		}
+		if err := a.connect(c); err != nil {
+			return err
+		}
+		if a.dryRun {
+			return a.plan("enable", args[0], nil)
+		}
+		v, err := a.client.DNSDomains.EnableDNSSEC(a.ctx, args[0])
+		if err != nil {
+			return mutationError(err)
+		}
+		return a.result(nonNil(*v))
+	}))
+	sec.AddCommand(command("disable DOMAIN", "Disable DNSSEC after confirmation", cobra.ExactArgs(1), func(c *cobra.Command, args []string) error {
+		if err := validateDomain(args[0]); err != nil {
+			return err
+		}
+		if err := a.connect(c); err != nil {
+			return err
+		}
+		if a.dryRun {
+			return a.plan("disable", args[0], nil)
+		}
+		if err := a.confirm(c, args[0], "disable DNSSEC; remove the DS record at the registry first or the zone stops resolving"); err != nil {
+			return err
+		}
+		if err := a.client.DNSDomains.DisableDNSSEC(a.ctx, args[0]); err != nil {
+			return mutationError(err)
+		}
+		return a.operation("disable", args[0])
+	}))
+	var p glesys.AddDNSSECRecordParams
+	add := command("add DOMAIN", "Add a custom DNSSEC key (GleSYS must be the registrar)", cobra.ExactArgs(1), func(c *cobra.Command, args []string) error {
+		if err := validateDomain(args[0]); err != nil {
+			return err
+		}
+		if strings.TrimSpace(p.DNSKey) == "" {
+			return invalid("dnskey must not be empty")
+		}
+		p.DomainName = args[0]
+		if err := a.connect(c); err != nil {
+			return err
+		}
+		if a.dryRun {
+			return a.plan("add", args[0], p)
+		}
+		v, err := a.client.DNSDomains.AddDNSSECRecord(a.ctx, p)
+		if err != nil {
+			return mutationError(err)
+		}
+		return a.result(v)
+	})
+	add.Flags().StringVar(&p.DNSKey, "dnskey", "", "Public key, base64")
+	add.Flags().IntVar(&p.Flags, "flags", 0, "DNSKEY flags, e.g. 257")
+	add.Flags().IntVar(&p.Algorithm, "algorithm", 0, "DNSKEY algorithm number, e.g. 13")
+	for _, f := range []string{"dnskey", "flags", "algorithm"} {
+		_ = add.MarkFlagRequired(f)
+	}
+	sec.AddCommand(add)
+	sec.AddCommand(command("delete RECORD_ID", "Delete a custom DNSSEC key after confirmation", cobra.ExactArgs(1), func(c *cobra.Command, args []string) error {
+		if err := validateID(args[0]); err != nil {
+			return err
+		}
+		if err := a.connect(c); err != nil {
+			return err
+		}
+		if a.dryRun {
+			return a.plan("delete", args[0], nil)
+		}
+		if err := a.confirm(c, args[0], "delete this DNSSEC key"); err != nil {
+			return err
+		}
+		if err := a.client.DNSDomains.DeleteDNSSECRecord(a.ctx, args[0]); err != nil {
+			return mutationError(err)
+		}
+		return a.operation("delete", args[0])
+	}))
+	return sec
 }
 func recordID(s string) (int, error) {
 	n, err := strconv.Atoi(s)
