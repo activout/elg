@@ -6,8 +6,8 @@ Selected base: `a25ba1b2ddb53c61a9cb1fc53888c98b9ac0b67e` (SDK version 8.5.0,
 module `github.com/glesys/glesys-go/v8`, MIT licence).
 
 Pinned fork: `activout/glesys-go`, commit
-`d991279f77f1364949cd1b571afb5b548dc09349`, pseudo-version
-`v8.5.1-0.20261203202251-d991279f77f1`. Official imports are retained with a pinned
+`13d4f062dd90758ff7a534106133d731179d4c84`, pseudo-version
+`v8.5.1-0.20261203202840-13d4f062dd90`. Official imports are retained with a pinned
 module replacement, not a moving branch or local path.
 
 Sources: [SDK](https://github.com/glesys/glesys-go),

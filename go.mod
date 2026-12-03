@@ -15,4 +15,4 @@ require (
 	golang.org/x/sys v0.50.0 // indirect
 )
 
-replace github.com/glesys/glesys-go/v8 => github.com/activout/glesys-go/v8 v8.5.1-0.20261203202251-d991279f77f1
+replace github.com/glesys/glesys-go/v8 => github.com/activout/glesys-go/v8 v8.5.1-0.20261203202840-13d4f062dd90
