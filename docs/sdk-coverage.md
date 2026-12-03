@@ -77,6 +77,14 @@ untested mutations remain unverified.
   takes a key such as `dc-fbg1`, not a name. Attach, detach and resize need a
   server and remain unverified live. `blockstorage/estimatedcost` returned HTTP 403
   for the verification key even with Block Storage permissions.
+- DNSSEC (3 December 2026), tested live on the empty test project with DNS
+  hosting for `ruckel.se` (registrar HostUp, delegated to Bunny, so GleSYS could
+  not change the public delegation). `dns domain get` shows `dnssec.enabled` and
+  `tldsupport`. `enable` is refused with HTTP 422 unless the zone uses GleSYS
+  nameservers; `add` is refused with HTTP 422 unless GleSYS is the registrar.
+  `disable` on a zone without DNSSEC succeeds; `delete` of an unknown key ID gives
+  HTTP 404 (exit 4). Successful enable, add and delete remain unverified live: they
+  need a domain registered at or delegated to GleSYS. The zone was removed.
 - The API wiki requires only `emailaccount` on creation and lists no password
   argument. The older SDK requires a `Password` field. The additive creation method
   follows the documented API and sends no arbitrary password. It captures a

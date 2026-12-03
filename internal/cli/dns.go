@@ -124,7 +124,7 @@ func (a *app) dnsCommands() *cobra.Command {
 }
 func (a *app) dnssecCommands() *cobra.Command {
 	sec := &cobra.Command{Use: "dnssec", Short: "Manage DNSSEC for a hosted zone (status: dns domain get)"}
-	sec.AddCommand(command("enable DOMAIN", "Enable DNSSEC and print the DS records", cobra.ExactArgs(1), func(c *cobra.Command, args []string) error {
+	sec.AddCommand(command("enable DOMAIN", "Enable DNSSEC and print the DS records (zone must use GleSYS nameservers)", cobra.ExactArgs(1), func(c *cobra.Command, args []string) error {
 		if err := validateDomain(args[0]); err != nil {
 			return err
 		}
@@ -159,7 +159,7 @@ func (a *app) dnssecCommands() *cobra.Command {
 		return a.operation("disable", args[0])
 	}))
 	var p glesys.AddDNSSECRecordParams
-	add := command("add DOMAIN", "Add a custom DNSSEC key", cobra.ExactArgs(1), func(c *cobra.Command, args []string) error {
+	add := command("add DOMAIN", "Add a custom DNSSEC key (GleSYS must be the registrar)", cobra.ExactArgs(1), func(c *cobra.Command, args []string) error {
 		if err := validateDomain(args[0]); err != nil {
 			return err
 		}
