@@ -142,6 +142,8 @@ elg dns record list example.com
 elg dns record create example.com --type A --host www --data 192.0.2.1 --ttl 300
 elg dns record update 123 --data 192.0.2.2
 elg dns record delete 123 --yes
+elg dns dnssec enable example.com
+elg dns dnssec disable example.com --yes
 elg dns domain delete example.com --yes
 
 elg server list
