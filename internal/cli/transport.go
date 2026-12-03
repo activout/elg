@@ -16,6 +16,7 @@ var reads = map[string]bool{
 	"domain/list": true, "domain/details": true, "domain/export": true, "domain/listrecords": true,
 	"server/list": true, "server/details": true, "server/templates": true,
 	"blockstorage/list": true, "blockstorage/details": true, "blockstorage/listtiers": true, "blockstorage/estimatedcost": true,
+	"database/list": true, "database/details": true, "database/listplans": true, "database/listengines": true, "database/estimatedcost": true, "database/connectiondetails": true,
 }
 
 type retryTransport struct{ base http.RoundTripper }

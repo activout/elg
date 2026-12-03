@@ -91,6 +91,16 @@ func newFixture(t *testing.T, handler func(http.ResponseWriter, *http.Request)) 
 			fmt.Fprint(w, `{"response":{"tiers":[{"slug":"balanced","name":"Balanced","minsizeingib":1,"maxsizeingib":2048}]}}`)
 		case "blockstorage/create", "blockstorage/details", "blockstorage/edit", "blockstorage/resize", "blockstorage/attach":
 			fmt.Fprint(w, `{"response":{"volume":{"id":"v1","name":"data","sizeingib":10,"status":"ok","attachments":[{"serverid":"s1","devicename":"vdb"}]}}}`)
+		case "database/list":
+			fmt.Fprint(w, `{"response":{"databases":[{"id":"db2","name":"b"},{"id":"db1","name":"a"}]}}`)
+		case "database/connectiondetails":
+			fmt.Fprint(w, `{"response":{"connectiondetails":{"connectionstring":"mysql://dbadmin:pw@db1.example:3306/defaultdb"}}}`)
+		case "database/createuser", "database/resetuserpassword":
+			fmt.Fprint(w, `{"response":{"user":{"username":"app","userid":"u1","password":"user secret"},"database":{"id":"db1"}}}`)
+		case "database/create", "database/details", "database/updateallowlist", "database/createdatabase", "database/setuserpermissions":
+			fmt.Fprint(w, `{"response":{"database":{"id":"db1","name":"main","allowlist":["192.0.2.1"],"plan":{"key":"plan-a","cpucores":1}}}}`)
+		case "database/listplans":
+			fmt.Fprint(w, `{"response":{"plans":[{"key":"plan-a","cpucores":1}]}}`)
 		case "blockstorage/estimatedcost":
 			fmt.Fprint(w, `{"response":{"billing":{"currency":"SEK","estimated":{"price":12.5,"total":12.5}}}}`)
 		default:

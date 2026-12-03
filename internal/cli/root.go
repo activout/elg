@@ -85,7 +85,7 @@ func newApp(in io.Reader, out, err io.Writer, build BuildInfo) *app {
 	f.BoolVar(&a.debug, "debug", false, "Log operation names to stderr, without payloads")
 	f.BoolVar(&a.showSecrets, "show-secrets", false, "Deliberately include result secrets; never authentication credentials")
 	f.StringVar(&a.timeoutText, "timeout", "", "Whole-command timeout (ELG_TIMEOUT; default 30s)")
-	r.AddCommand(a.configCommands(), a.emailCommands(), a.dnsCommands(), a.serverCommands(), a.volumeCommands(), a.apiCommands())
+	r.AddCommand(a.configCommands(), a.emailCommands(), a.dnsCommands(), a.serverCommands(), a.volumeCommands(), a.databaseCommands(), a.apiCommands())
 	r.AddCommand(&cobra.Command{Use: "version", Short: "Show build and SDK versions", Args: cobra.NoArgs, RunE: func(c *cobra.Command, args []string) error {
 		if err := a.settings(); err != nil {
 			return err
@@ -355,9 +355,9 @@ func (a *app) secretDestination(c *cobra.Command, path string) (*secrets.Destina
 		return nil, nil
 	}
 	if a.nonInteractive || !a.inputTTY || !a.outputTTY {
-		return nil, invalid("password generation requires --secret-output-file or deliberate --show-secrets")
+		return nil, invalid("this command returns a secret; use --secret-output-file or deliberate --show-secrets")
 	}
-	fmt.Fprint(a.err, "A password may be generated. Type show to display it, or enter a new secret file path: ")
+	fmt.Fprint(a.err, "A secret will be returned. Type show to display it, or enter a new secret file path: ")
 	answer, err := a.readLine(a.ctx)
 	if err != nil {
 		return nil, err

@@ -39,7 +39,7 @@ func secretKey(k string) bool {
 		return false
 	}
 	k = strings.ToLower(strings.NewReplacer("_", "", "-", "", " ", "").Replace(k))
-	for _, s := range []string{"password", "secret", "token", "privatekey", "apikey", "accesskey", "authcode", "transfercode", "credential", "authorization"} {
+	for _, s := range []string{"password", "secret", "token", "privatekey", "apikey", "accesskey", "authcode", "transfercode", "credential", "authorization", "connectionstring"} {
 		if strings.Contains(k, s) {
 			return true
 		}

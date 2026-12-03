@@ -168,6 +168,23 @@ elg volume resize VOLUME_ID --size-gib 200
 elg volume rename VOLUME_ID --name data2
 elg volume detach VOLUME_ID --yes
 elg volume delete VOLUME_ID --yes
+
+elg database engines
+elg database plans
+elg database cost --plan PLAN_KEY
+elg database create --name main --engine mysql --engine-version 8.4 \
+  --plan plan-1core-4gib-25gib --datacenter dc-fbg1 --allow 192.0.2.10
+elg database list
+elg database get INSTANCE_ID
+elg database connection INSTANCE_ID --secret-output-file ./db-url
+elg database allowlist INSTANCE_ID --allow 192.0.2.10,198.51.100.0/24
+elg database db create INSTANCE_ID --name app
+elg database user create INSTANCE_ID --name app --secret-output-file ./app-password
+elg database user permissions USER_ID --grant DATABASE_ID=WRITE
+elg database user reset-password USER_ID --yes --secret-output-file ./new-password
+elg database user delete USER_ID --yes
+elg database db delete DATABASE_ID --yes
+elg database delete INSTANCE_ID --yes
 ```
 
 Use each command's `--help` for supported flags. Server creation requires explicit

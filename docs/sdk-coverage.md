@@ -65,6 +65,18 @@ untested mutations remain unverified.
 | volume attach | BlockStorageVolumes.Attach | blockstorage/attach | Mutation |
 | volume detach | BlockStorageVolumes.Detach | blockstorage/detach | Mutation; confirmation |
 | volume delete | BlockStorageVolumes.Delete | blockstorage/delete | Delete; confirmation; must be detached |
+| database list/get | Databases.List/Details | database/list, database/details | Read; list sorted by ID; get includes databases and users |
+| database plans/engines | Databases.ListPlans/ListEngines | database/listplans, database/listengines | Read |
+| database cost | Databases.EstimatedCost | database/estimatedcost | Read; plan, optionally for an existing instance |
+| database connection | Databases.ConnectionString | database/connectiondetails | Read; contains the admin password, so it needs a secret destination |
+| database create | Databases.Create | database/create | Create; name, engine, version, plan and datacenter required |
+| database allowlist | Databases.UpdateAllowlist | database/updateallowlist | Update; replaces the list; `--allow=` clears it |
+| database delete | Databases.Delete | database/delete | Delete; confirmation |
+| database db create/delete | Databases.CreateDatabase/DeleteDatabase | database/createdatabase, database/deletedatabase | Create; delete with confirmation |
+| database user create | Databases.CreateUser | database/createuser | Create; returned password needs a secret destination |
+| database user permissions | Databases.SetUserPermissions | database/setuserpermissions | Update; replaces the set; DATABASE_ID=READ or WRITE |
+| database user reset-password | Databases.ResetUserPassword | database/resetuserpassword | Mutation; confirmation and secret destination |
+| database user delete | Databases.DeleteUser | database/deleteuser | Delete; confirmation |
 | api call | elg raw request (shared HTTP client) | validated service/operation | Complete provider envelope; unknown operations require --yes |
 
 ## Decisions and resolved gaps
@@ -77,6 +89,11 @@ untested mutations remain unverified.
   takes a key such as `dc-fbg1`, not a name. Attach, detach and resize need a
   server and remain unverified live. `blockstorage/estimatedcost` returned HTTP 403
   for the verification key even with Block Storage permissions.
+- Databases (3 December 2026): read-only live check on the empty test project.
+  `list`, `engines` (mysql 8.4, postgresql 18), `plans` and `cost` work; the
+  cheapest plan `plan-1core-4gib-25gib` estimated 363 SEK. Output redacts any
+  field named `key`, so plan keys are shown as `plankey`. Create, users,
+  databases, allowlist, connection and delete remain unverified live.
 - DNSSEC (3 December 2026), tested live on the empty test project with DNS
   hosting for `ruckel.se` (registrar HostUp, delegated to Bunny, so GleSYS could
   not change the public delegation). `dns domain get` shows `dnssec.enabled` and
@@ -169,11 +186,12 @@ remain covered by local fixtures rather than these live checks.
 Read/retry entries are `email/overview`, `email/list`, `email/quota`, `email/costs`,
 `domain/list`, `domain/details`, `domain/export`, `domain/listrecords`,
 `server/list`, `server/details`, `server/templates`, `blockstorage/list`,
-`blockstorage/details`, `blockstorage/listtiers`, `blockstorage/estimatedcost` and
+`blockstorage/details`, `blockstorage/listtiers`, `blockstorage/estimatedcost`,
+`database/list`, `database/details`, `database/listplans`, `database/listengines`,
+`database/estimatedcost`, `database/connectiondetails` and
 `api/listfunctions`.
 GET alone is not a safety classification. Mutations have no automatic retry.
 
-Registrar registration/transfers/renewals, IPs, load balancers, databases (SDK v8.7.0 covers
-instances, plans, engines, users and instance databases), object
+Registrar registration/transfers/renewals, IPs, load balancers, object
 storage, server disks and networking remain deferred typed groups. Raw API access remains
 available, without implementing a second transport or an S3 transfer client.
