@@ -8,3 +8,5 @@
 - Passwords and connection strings are never printed by default: use
   `--secret-output-file` or a deliberate `--show-secrets`. `connectionstring`
   fields are now redacted like other secrets.
+- Output no longer redacts fields named exactly `key`; no API secret uses that
+  name, and it hid database plan keys.
