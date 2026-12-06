@@ -79,7 +79,21 @@ method mapping and verification limits.
 ## Credentials and profiles
 
 ```sh
-# Set these through your shell or secret manager, never as CLI key arguments.
+elg auth login               # asks for the project and the API key (hidden)
+elg email overview
+```
+
+`elg auth login` stores the key in the OS credential store (macOS Keychain,
+Windows Credential Manager, or the Secret Service on Linux) and saves the
+project in a profile, which becomes the default if there is none. Use
+`--profile NAME` and `--project CL12345` to name them. Without a terminal it
+reads the key from standard input: `printf %s "$KEY" | elg auth login --project CL12345`.
+`elg auth status` shows where the key comes from; `elg auth logout` removes it.
+
+Environment variables still work and take precedence, for example in CI or on
+servers without a credential store:
+
+```sh
 export ELG_PROJECT=CL12345
 export ELG_API_KEY='your-api-key'
 elg email overview
@@ -91,15 +105,17 @@ elg email overview
 For several projects:
 
 ```sh
-elg config profile set personal --project CL12345 --api-key-env PERSONAL_API_KEY
+elg --profile personal auth login --project CL12345
+elg config profile set work --project CL67890 --api-key-env WORK_API_KEY
 elg config profile use personal
 elg config profile list
 elg config show
-elg --profile personal email overview
-elg config profile remove personal
+elg --profile work email overview
+elg config profile remove work
 ```
 
-Profiles store an environment variable **name**, never its credential value.
+Profiles never contain a credential value: only a project, an optional API base
+URL and an optional environment variable **name**.
 Configuration lives in the standard per-user configuration directory under
 `elg/config.json` (`os.UserConfigDir`: e.g. `~/Library/Application Support/elg`
 on macOS, `$XDG_CONFIG_HOME/elg` on Linux and `%AppData%\elg` on Windows).
@@ -109,14 +125,15 @@ Selection is independent for each setting:
 
 - Profile: `--profile`, `ELG_PROFILE`, saved default.
 - Project: `--project`, `ELG_PROJECT`, `ELG_PROJECT_ID`, profile project.
-- Key: selected profile's configured variable, otherwise `ELG_API_KEY`. A missing
-  configured variable is an error; no different project's key is substituted.
+- Key: the profile's configured variable, otherwise `ELG_API_KEY`, otherwise the
+  profile's OS keychain entry. A missing configured variable is an error; no
+  different project's key is substituted.
 - Output: human-readable by default; explicit `--json` or `--ndjson` only.
 - Timeout: `--timeout`, `ELG_TIMEOUT`, 30 seconds for the whole API command.
 
 A profile can explicitly set `--api-base-url https://api.example.test`. Only an
 HTTPS origin without credentials, path, query or fragment is accepted. Redirects
-are refused. There is no key argument flag or plaintext key storage.
+are refused. There is no key argument flag and no plaintext key storage.
 
 ## Commands
 
@@ -353,5 +370,5 @@ gh workflow run release.yml --ref v0.2.1 -f version=v0.2.1
 ```
 
 The workflow attests the archives and unpacked binaries before publishing.
-Email messages, mailbox migration, registrar operations, keyrings, MCP, networking
+Email messages, mailbox migration, registrar operations, MCP, networking
 and other future command groups are outside v0.1.0.

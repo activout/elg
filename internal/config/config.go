@@ -10,7 +10,7 @@ import (
 
 type Profile struct {
 	Project    string `json:"project"`
-	APIKeyEnv  string `json:"api_key_env"`
+	APIKeyEnv  string `json:"api_key_env,omitempty"`
 	APIBaseURL string `json:"api_base_url,omitempty"`
 }
 type Config struct {
@@ -49,7 +49,7 @@ func Validate(p Profile) error {
 	if p.Project == "" {
 		return fmt.Errorf("project is required")
 	}
-	if !envName.MatchString(p.APIKeyEnv) {
+	if p.APIKeyEnv != "" && !envName.MatchString(p.APIKeyEnv) {
 		return fmt.Errorf("api-key-env must be an environment variable name")
 	}
 	return nil
