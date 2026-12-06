@@ -85,7 +85,7 @@ func newApp(in io.Reader, out, err io.Writer, build BuildInfo) *app {
 	f.BoolVar(&a.debug, "debug", false, "Log operation names to stderr, without payloads")
 	f.BoolVar(&a.showSecrets, "show-secrets", false, "Deliberately include result secrets; never authentication credentials")
 	f.StringVar(&a.timeoutText, "timeout", "", "Whole-command timeout (ELG_TIMEOUT; default 30s)")
-	r.AddCommand(a.configCommands(), a.emailCommands(), a.dnsCommands(), a.serverCommands(), a.volumeCommands(), a.databaseCommands(), a.apiCommands())
+	r.AddCommand(a.authCommands(), a.configCommands(), a.emailCommands(), a.dnsCommands(), a.serverCommands(), a.volumeCommands(), a.databaseCommands(), a.apiCommands())
 	r.AddCommand(&cobra.Command{Use: "version", Short: "Show build and SDK versions", Args: cobra.NoArgs, RunE: func(c *cobra.Command, args []string) error {
 		if err := a.settings(); err != nil {
 			return err
@@ -225,12 +225,7 @@ func (a *app) connect(c *cobra.Command) error {
 	if err != nil {
 		return invalid(err.Error())
 	}
-	if !a.root.PersistentFlags().Changed("profile") {
-		a.profile = a.getenv("ELG_PROFILE")
-	}
-	if a.profile == "" {
-		a.profile = cfg.DefaultProfile
-	}
+	a.selectProfile(cfg)
 	p := config.Profile{}
 	if a.profile != "" {
 		var exists bool
@@ -249,15 +244,10 @@ func (a *app) connect(c *cobra.Command) error {
 		}
 	}
 	if a.project == "" {
-		return invalid("project is required: use --project, ELG_PROJECT or a profile")
+		return invalid("project is required: run `elg auth login`, or use --project, ELG_PROJECT or a profile")
 	}
-	variable := p.APIKeyEnv
-	if variable == "" {
-		variable = "ELG_API_KEY"
-	}
-	a.key = a.getenv(variable)
-	if a.key == "" {
-		return invalid("credential environment variable " + variable + " is missing; no fallback key was used")
+	if a.key, _, err = a.resolveKey(p); err != nil {
+		return err
 	}
 	duration := a.timeoutText
 	if !a.root.PersistentFlags().Changed("timeout") {
